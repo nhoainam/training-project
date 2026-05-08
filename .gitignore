@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+/todos/bin/
+/todos-bff/bin/
+/todos-bff/server
+/users/bin/
+**/go.sum

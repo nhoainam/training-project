@@ -1,30 +1,130 @@
-# schema.graphqls — GraphQL Schema Definition
-#
-# Phase 3: GraphQL & BFF Pattern
-#
-# This file defines the GraphQL API contract:
-# 1. Define the Query type with root queries:
-#    - todo(name: ResourceName!): Todo
-#    - todos(listName: ResourceName!, first: Int, after: String): TodoConnection
-#
-# 2. Define the Mutation type:
-#    - createTodo(input: CreateTodoInput!): Todo!
-#    - updateTodo(input: UpdateTodoInput!): Todo!
-#    - deleteTodo(name: ResourceName!): Payload! @hasPermission(permissions: [TODO_DELETE])
-#
-# 3. Define object types:
-#    - Todo (name, title, content, status, creator, todoList, createdAt, updatedAt)
-#    - TodoConnection (edges, pageInfo) — for pagination
-#    - Payload (success)
-#
-# 4. Define custom scalars:
-#    - ResourceName — "users/{id}/todo-lists/{id}/todos/{id}"
-#    - Time — RFC3339 timestamp
-#
-# 5. Define directives:
-#    - @hasPermission(permissions: [Permission!]!) on FIELD_DEFINITION
-#
-# After editing this file, run: make generate
-# This generates resolvers and models that you implement.
-#
-# See: resources/phase-03-graphql-bff.md (GraphQL schema, directives, scalars)
+scalar Time
+scalar ResourceName
+
+# Directives
+directive @validateInput on FIELD_DEFINITION
+directive @isAuthenticated on FIELD_DEFINITION
+
+# Types
+type Todo {
+  name: ResourceName!
+  title: String!
+  content: String!
+  status: TodoStatus!
+  dueDate: Time
+  createdAt: Time!
+
+  # Field resolvers (loaded on demand)
+  creator: User
+  todoList: TodoList
+}
+
+# Queries
+type Query {
+  todos(listID: ID!, input: TodosInput): TodoConnection! @isAuthenticated
+  todo(listID: ID!, todoID: ID!): Todo! @isAuthenticated
+}
+
+# Mutations
+type Mutation {
+  createTodo(input: CreateTodoInput!): CreateTodoPayload! @isAuthenticated
+  deleteTodo(listID: ID!, todoID: ID!): DeleteTodoPayload! @isAuthenticated @validateInput
+  updateTodo(listID: ID!, todoID: ID!, input: UpdateTodoInput): UpdateTodoPayload! @isAuthenticated
+  login(input: LoginInput!): LoginPayload!
+  logout: LogoutPayload! @isAuthenticated
+  register(input: RegisterInput!): RegisterPayload!
+}
+
+enum TodoStatus {
+  TODO_STATUS_UNSPECIFIED
+  TODO_STATUS_TODO
+  TODO_STATUS_IN_PROGRESS
+  TODO_STATUS_DONE
+}
+
+type User {
+  Username: String!
+  ID: Int!
+}
+
+type TodoList {
+  name: ResourceName!
+  title: String!
+}
+
+type TodoTag {
+  name: ResourceName!
+  displayName: String!
+}
+
+input TodosInput {
+  limit: Int
+  offset: Int
+}
+
+type TodoEdge {
+  node: Todo!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+}
+
+type TodoConnection {
+  listName: String!
+  edges: [TodoEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+
+
+input CreateTodoInput {
+  listID: ID!
+  title: String!
+  content: String!
+  status: TodoStatus!
+  dueDate: Time
+}
+
+type CreateTodoPayload {
+  todo: Todo!
+}
+
+type DeleteTodoPayload {
+  success: Boolean!
+}
+
+
+input UpdateTodoInput {
+  title: String
+  content: String
+  status: TodoStatus
+  dueDate: Time
+}
+
+type UpdateTodoPayload {
+  todo: Todo!
+}
+
+input LoginInput {
+  username: String!
+  password: String!
+}
+
+type LoginPayload {
+  user: User!
+}
+
+type LogoutPayload {
+  success: Boolean!
+}
+
+input RegisterInput {
+  username: String!
+  password: String!
+}
+
+type RegisterPayload {
+  user: User!
+}
