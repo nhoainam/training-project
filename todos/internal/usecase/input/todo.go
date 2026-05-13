@@ -1,5 +1,11 @@
 package input
 
+import (
+	"time"
+
+	"github.com/nhoainam/training-project/todos/internal/domain/entity"
+)
+
 // todo.go — Use Case Input DTOs
 //
 // Phase 1: gRPC & Protobuf — UseCase Layer
@@ -19,3 +25,35 @@ package input
 //
 // See: resources/phase-01-architecture-grpc.md (DTO pattern)
 // See: resources/phase-01-architecture-grpc.md (input/output DTOs)
+
+type TodoGetter struct {
+	Name entity.TodoResourceName
+}
+
+type TodoCreator struct {
+	Title     string `validate:"required"`
+	Content   string `validate:"required"`
+	DueDate   *time.Time
+	ListID    entity.TodoListID `validate:"required"`
+	CreatorID entity.UserID     `validate:"required"`
+	Status    entity.TodoStatus `validate:"required"`
+}
+
+type TodoUpdater struct {
+	Name    entity.TodoResourceName
+	Title   *string            `validate:"omitempty"`
+	Content *string            `validate:"omitempty"`
+	Status  *entity.TodoStatus `validate:"omitempty"`
+	DueDate *time.Time         `validate:"omitempty"`
+}
+
+type TodoDeleter struct {
+	Name entity.TodoResourceName
+}
+
+type TodoLister struct {
+	Name   entity.TodoListResourceName
+	Status *entity.TodoStatus
+	Limit  int32
+	Offset int32
+}

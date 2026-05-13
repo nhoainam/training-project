@@ -1,0 +1,14 @@
+query TestDataLoader {
+  todos(listName: "users/1/todo-lists/1") {
+    edges {
+      node {
+        name
+        title
+        creator {
+          id
+          username
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,9 @@
 package graph
 
+import (
+	"github.com/nhoainam/training-project/todos-bff/internal/usecase"
+)
+
 // resolver.go — Root Resolver
 //
 // Phase 3: GraphQL & BFF Pattern
@@ -20,3 +24,14 @@ package graph
 // Wire injects all dependencies into it.
 //
 // See: resources/phase-03-graphql-bff.md (resolver pattern)
+
+type Resolver struct {
+	TodoGetter  usecase.TodoGetter
+	TodoUpdater usecase.TodoUpdater
+	TodoCreator usecase.TodoCreator
+	TodoDeleter usecase.TodoDeleter
+	// TodoLister  usecase.TodoLister
+	AuthLogin    usecase.AuthLogin
+	AuthLogout   usecase.AuthLogout
+	AuthRegister usecase.AuthRegister
+}
